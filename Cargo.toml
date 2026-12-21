@@ -1,0 +1,48 @@
+[package]
+name = "quran"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Recite and read the Holy Quran: surah text, 20 reciters, tafseer, daily page target and reminders. A cross-platform port of Quran for Omarchy."
+license = "MIT"
+repository = "https://github.com/YoussofAshraf/quran-rs"
+default-run = "quran"
+
+[lib]
+name = "quran"
+path = "src/lib.rs"
+
+[[bin]]
+name = "quran"
+path = "src/main.rs"
+
+[features]
+default = ["tray"]
+# A system tray icon with a play/pause menu. Off: the mini-player window is the only compact view.
+tray = ["dep:tray-icon", "dep:gtk"]
+
+[dependencies]
+iced = { version = "0.14", default-features = false, features = ["wgpu", "tiny-skia", "crisp", "tokio", "advanced", "advanced-shaping", "svg", "x11", "wayland", "linux-theme-detection"] }
+rodio = { version = "0.23", default-features = false, features = ["playback", "symphonia-mp3"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+tokio = { version = "1", features = ["time", "sync", "rt"] }
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = "1"
+chrono = "0.4"
+directories = "6"
+notify-rust = "4"
+sys-locale = "0.3"
+log = "0.4"
+env_logger = "0.11"
+tray-icon = { version = "0.28", optional = true }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = { version = "0.19", optional = true }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
