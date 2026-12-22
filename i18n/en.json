@@ -1,7 +1,7 @@
 {
   "title": "The Holy Quran",
   "tooltip.idle": "Holy Quran",
-  "tooltip.playing": "%1, ayah %2 · %3\nRight click: play/pause · Middle click: window",
+  "tooltip.playing": "%1, ayah %2 · %3",
   "surah.ayat": {
     "one": "%1 ayah",
     "other": "%1 ayat"
@@ -62,11 +62,8 @@
   "settings.open": "Settings (,)",
   "settings.close": "Back to the mushaf",
   "settings.playback": "Playback",
-  "settings.keys": "Keys and Hyprland",
-  "settings.keysHelp": "Space play/pause · ↓/↑ ayah · N/P surah · T tafseer · S sleep timer · R repeat · A auto-next · M mark page read · W window · +/- text size · , settings · Esc close",
-  "settings.hyprland": "The window is a normal Hyprland window: tile it, float it, make it fullscreen or send it to another workspace. To open it with a key, or always float it, add this to your Hyprland config:",
-  "window.open": "Open in a window (W)",
-  "window.close": "Close the window",
+  "settings.keys": "Keys",
+  "settings.keysHelp": "Space play/pause · ↓/↑ or J/K ayah · N/P surah · T tafseer · S sleep timer · R repeat · A auto-next · M mark page read · W mini player · +/- text size · , settings · Esc close",
   "reminder.section": "Reminders",
   "reminder.enabled": "Remind me to read",
   "reminder.desc": "A notification at the times you choose",
@@ -111,5 +108,22 @@
   "tafsir.sources": "Sources: Tafsir al-Muyassar (King Fahd Complex for the Printing of the Holy Quran), Tafsir Ibn Kathir in Arabic and abridged in English (Darussalam), Saheeh International and word-by-word meanings, from Quran.com.",
   "tafsir.sourcesAr": "المصادر: التفسير الميسر (مجمع الملك فهد لطباعة المصحف الشريف)، وتفسير ابن كثير بالعربية ومختصره بالإنجليزية (دار السلام)، وترجمة صحيح إنترناشونال، ومعاني الكلمات، من موقع قرآن دوت كوم.",
   "tafsir.hoverLabel": "Show the tafseer on hover",
-  "tafsir.hoverDesc": "Rest the pointer on an ayah to see its tafseer. T shows it for the current ayah either way."
+  "tafsir.hoverDesc": "Rest the pointer on an ayah to see its tafseer. T shows it for the current ayah either way.",
+  "settings.interface": "Interface",
+  "settings.language": "Language",
+  "lang.auto": "System",
+  "settings.theme": "Theme",
+  "theme.auto": "System",
+  "theme.dark": "Dark",
+  "theme.light": "Light",
+  "settings.volume": "Volume",
+  "settings.storage": "Your progress is saved in %1",
+  "window.mini": "Mini player (W)",
+  "mini.title": "Quran · mini player",
+  "mini.expand": "Show the reader",
+  "tray.show": "Show the reader",
+  "tray.mini": "Mini player",
+  "tray.quit": "Quit",
+  "close.toTray": "Keep playing in the tray when the window is closed",
+  "nothing": "Pick a surah to begin"
 }
