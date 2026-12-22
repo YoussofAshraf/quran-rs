@@ -2,6 +2,7 @@
 //! indicator needs a GTK main loop); on macOS and Windows on the main thread,
 //! whose event loop iced already runs.
 
+#[cfg(feature = "tray")]
 use super::ext::Ext;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

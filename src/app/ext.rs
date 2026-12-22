@@ -5,6 +5,8 @@ use std::sync::{Mutex, OnceLock};
 use futures::Stream;
 use futures::channel::mpsc;
 
+// Without the tray feature only notification actions send requests.
+#[cfg_attr(not(feature = "tray"), allow(dead_code))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Ext {
     Show,
