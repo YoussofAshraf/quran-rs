@@ -30,6 +30,8 @@ pub fn init() {
     }
 }
 
+// Unused on macOS and Windows without the tray (no notification actions there).
+#[cfg_attr(not(feature = "tray"), allow(dead_code))]
 pub fn send(e: Ext) {
     if let Some(tx) = TX.get() {
         let _ = tx.unbounded_send(e);
