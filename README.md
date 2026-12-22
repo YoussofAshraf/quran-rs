@@ -6,6 +6,8 @@ shell plugin: the same reader, reciters, tafseer card, daily page target and
 reminders, in a native window with a tray icon and a mini player in place of
 the Omarchy bar.
 
+![Quran: the reader with the tafseer card, the Arabic interface and the mini player](docs/showcase.png)
+
 ## Features
 
 - **Uthmani text** of every surah, from `api.alquran.cloud`, drawn right to

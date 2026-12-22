@@ -927,16 +927,10 @@ fn transport(app: &App) -> Element<'_, Message> {
 pub fn mini(app: &App) -> Element<'_, Message> {
     let p = app.palette;
     let playing = app.playing();
-    let title = format!(
-        "{} · {}",
-        app.surah_name(app.state.surah),
-        app.ta(
-            "tafsir.ayah",
-            &[
-                app.t("surah.ayat").replace("%1", "").trim(),
-                &app.num(app.state.ayah)
-            ]
-        )
+    // "Al-Mulk · 2" / "الملك، الآية ٢" (a dot next to Arabic digits reads as ٠).
+    let title = app.ta(
+        "tafsir.ayah",
+        &[&app.surah_name(app.state.surah), &app.num(app.state.ayah)],
     );
     let _ = title;
     let heading = format!(

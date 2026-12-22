@@ -1032,6 +1032,7 @@ impl App {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let before = self.layout_key();
         let task = self.handle(message);
+        let task = Task::batch([task, self.card_tafsir_task()]);
         if self.layout_key() != before && self.text().is_some() {
             // The ayat reflowed (the card docked, the window or the text size
             // changed): keep the ayah that matters in view, not the old offset.
@@ -1046,6 +1047,23 @@ impl App {
         }
         self.sync_tray();
         task
+    }
+
+    /// The open card's ayah always gets its tafseer: the card follows the
+    /// recitation, and a request queued behind one in flight can be dropped
+    /// when the card has moved on by the time that one lands. Not retried
+    /// after an error (the card offers a retry button).
+    fn card_tafsir_task(&mut self) -> Task<Message> {
+        let Some(c) = self.card else {
+            return Task::none();
+        };
+        let key = (c.surah, c.ayah);
+        let cached = self.tafsirs.iter().any(|(k, _)| *k == key);
+        let failed = self.tafsir_error.as_ref().is_some_and(|(k, _)| *k == key);
+        if cached || failed || self.tafsir_loading.is_some() {
+            return Task::none();
+        }
+        self.request_tafsir(c.surah, c.ayah)
     }
 
     /// Everything that changes how wide the ayat are, so how they wrap.
