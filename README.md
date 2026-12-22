@@ -89,17 +89,30 @@ shows no generated content. Nothing is sent about you.
 
 ## Install
 
-Download the archive for your platform from the
-[Build workflow](../../actions/workflows/build.yml) artifacts or a release:
+Download a package from the latest
+[release](https://github.com/YoussofAshraf/quran-rs/releases), or from the
+artifacts of a [workflow run](https://github.com/YoussofAshraf/quran-rs/actions).
 
-- **Linux x86_64**: `quran-linux-x86_64.tar.gz`. Needs ALSA (or PipeWire's ALSA
-  plugin) and GTK 3. For the tray icon you also need `libayatana-appindicator3`
-  (or `libappindicator3`); without it the app runs with no tray.
-- **Windows x64**: `quran-windows-x86_64.zip`, then run `quran.exe`.
-- **macOS**: `quran-macos-aarch64.zip` (Apple silicon) or
-  `quran-macos-x86_64.zip` (Intel). The app is ad-hoc signed, not notarized:
-  right-click `Quran.app` and choose Open the first time, or run
-  `xattr -dr com.apple.quarantine Quran.app`.
+| Platform | File | Install |
+|---|---|---|
+| Arch Linux | `quran-<ver>-1-x86_64.pkg.tar.zst` | `sudo pacman -U quran-*.pkg.tar.zst` |
+| Debian 12+, Ubuntu 22.04+ | `quran_<ver>-1_amd64.deb` | `sudo apt install ./quran_*.deb` |
+| Fedora | `quran-<ver>-1.x86_64.rpm` | `sudo dnf install ./quran-*.rpm` |
+| Windows 10/11 x64 | `quran-<ver>-windows-x86_64-setup.exe` | Run it. Installs for the current user by default, with a Start menu entry and an uninstaller. |
+| macOS 11+ (Apple silicon and Intel) | `quran-<ver>-macos-universal.dmg` | Drag Quran to Applications. It is ad-hoc signed, not notarized: right-click it and choose Open the first time, or run `xattr -dr com.apple.quarantine /Applications/Quran.app`. |
+
+Portable archives (no installer) are also built: `quran-linux-x86_64.tar.gz`,
+`quran-windows-x86_64.zip`, `quran-macos-aarch64.zip` and
+`quran-macos-x86_64.zip`.
+
+On Linux the tray icon needs `libayatana-appindicator` (the packages recommend
+it); without it the app runs with no tray.
+
+To build and install the Arch package from a checkout:
+
+```sh
+cd packaging/arch && makepkg -si
+```
 
 ## Build from source
 
@@ -129,14 +142,23 @@ width, which cuts off the start of short ayat. See
 [patches/README.md](patches/README.md). Remove the patch once iced ships the
 fix.
 
-## CI
+## CI and packaging
 
-- [`ci.yml`](.github/workflows/ci.yml): on pushes and pull requests, runs fmt,
-  clippy (with and without the tray), the tests and a build on Linux, macOS and
-  Windows.
-- [`build.yml`](.github/workflows/build.yml): run by hand or by pushing a `v*`
-  tag. Builds release archives for Linux x86_64, Windows x64, macOS Apple
-  silicon and macOS Intel. A tag also attaches them to a GitHub release.
+| Workflow | Runs on | Output |
+|---|---|---|
+| [`ci.yml`](.github/workflows/ci.yml) | push to main, pull requests | fmt, clippy (with and without the tray), tests and a build on Linux, macOS and Windows |
+| [`package-arch.yml`](.github/workflows/package-arch.yml) | by hand, releases | pacman package from [`packaging/arch/PKGBUILD`](packaging/arch/PKGBUILD), test-installed in an Arch container |
+| [`package-debian.yml`](.github/workflows/package-debian.yml) | by hand, releases | `.deb` (cargo-deb, built on Ubuntu 22.04), test-installed in Debian 12 |
+| [`package-fedora.yml`](.github/workflows/package-fedora.yml) | by hand, releases | `.rpm` (cargo-generate-rpm), built and test-installed in Fedora |
+| [`package-windows.yml`](.github/workflows/package-windows.yml) | by hand, releases | Inno Setup installer from [`packaging/windows/quran.iss`](packaging/windows/quran.iss), silently installed and uninstalled as a check |
+| [`package-macos.yml`](.github/workflows/package-macos.yml) | by hand, releases | universal `.dmg` with `Quran.app` |
+| [`build.yml`](.github/workflows/build.yml) | by hand, releases | portable archives |
+| [`release.yml`](.github/workflows/release.yml) | a `v*` tag | runs all of the above and attaches the files to one GitHub release |
+
+To release: set `version` in `Cargo.toml` (and the `<release>` in
+`packaging/linux/*.metainfo.xml`), commit, then `git tag v<version> && git push --tags`.
+The icons in `packaging/icons/` are drawn by `make_icons.py`, the same
+drawing as the in-app icon.
 
 ## Layout
 

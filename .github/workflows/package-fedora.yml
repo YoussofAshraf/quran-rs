@@ -1,0 +1,49 @@
+name: Package (Fedora)
+
+# An .rpm for Fedora (x86_64), built and test-installed in a Fedora container.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rpm:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - name: Install build dependencies
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            git gcc gcc-c++ make cmake perl pkgconf-pkg-config curl tar gzip \
+            alsa-lib-devel gtk3-devel libxkbcommon-devel wayland-devel
+
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-generate-rpm
+
+      - name: Build package
+        run: |
+          cargo build --release --locked
+          cargo generate-rpm
+
+      - name: Install and check libraries
+        run: |
+          dnf install -y ./target/generate-rpm/*.rpm
+          test -x /usr/bin/quran
+          test -f /usr/share/applications/io.github.youssofashraf.quran.desktop
+          if ldd /usr/bin/quran | grep "not found"; then exit 1; fi
+          rpm -qi quran | head -5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quran-fedora
+          path: target/generate-rpm/*.rpm
+          if-no-files-found: error

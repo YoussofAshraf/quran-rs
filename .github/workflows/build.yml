@@ -1,12 +1,11 @@
 name: Build
 
-# Release binaries for Linux x86_64, Windows x64 and macOS (Apple silicon and
-# Intel). Run by hand from the Actions tab, or push a tag like v0.1.0 to also
-# attach the archives to a GitHub release.
+# Portable archives (no installer) for Linux x86_64, Windows x64 and macOS
+# (Apple silicon and Intel). Run by hand from the Actions tab; release.yml also
+# calls it for tagged releases.
 on:
   workflow_dispatch:
-  push:
-    tags: ["v*"]
+  workflow_call:
 
 permissions:
   contents: read
@@ -69,33 +68,10 @@ jobs:
       - name: Package (macOS app bundle)
         if: runner.os == 'macOS'
         run: |
-          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
-          app=Quran.app
-          mkdir -p "$app/Contents/MacOS"
-          cp target/${{ matrix.target }}/release/quran "$app/Contents/MacOS/quran"
-          cat > "$app/Contents/Info.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>CFBundleName</key><string>Quran</string>
-            <key>CFBundleDisplayName</key><string>Quran</string>
-            <key>CFBundleIdentifier</key><string>io.github.youssofashraf.quran</string>
-            <key>CFBundleExecutable</key><string>quran</string>
-            <key>CFBundlePackageType</key><string>APPL</string>
-            <key>CFBundleShortVersionString</key><string>${version}</string>
-            <key>CFBundleVersion</key><string>${version}</string>
-            <key>LSMinimumSystemVersion</key><string>11.0</string>
-            <key>NSHighResolutionCapable</key><true/>
-          </dict>
-          </plist>
-          PLIST
-          # Ad-hoc signature only: not notarized, so first launch needs
-          # right-click > Open (or: xattr -dr com.apple.quarantine Quran.app).
-          codesign --force --deep --sign - "$app"
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           dir=quran-${{ matrix.name }}
           mkdir -p "$dir"
-          mv "$app" "$dir/"
+          packaging/macos/bundle.sh target/${{ matrix.target }}/release/quran "$version" "$dir"
           cp README.md LICENSE "$dir/"
           cp assets/fonts/OFL-*.txt "$dir/"
           ditto -c -k --keepParent "$dir" "$dir.zip"
@@ -118,20 +94,3 @@ jobs:
             quran-${{ matrix.name }}.tar.gz
             quran-${{ matrix.name }}.zip
           if-no-files-found: error
-
-  release:
-    name: Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*
-          generate_release_notes: true

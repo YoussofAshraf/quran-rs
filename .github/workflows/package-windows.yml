@@ -1,0 +1,55 @@
+name: Package (Windows x64)
+
+# An Inno Setup installer for 64-bit Windows. Installs per user by default
+# (no admin prompt), with Start menu entry and uninstaller. The installer is
+# run silently afterwards as a check.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "/DAppVersion=$version" "/DSourceExe=..\..\target\x86_64-pc-windows-msvc\release\quran.exe" packaging\windows\quran.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem dist
+
+      - name: Install silently and check
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist\*-setup.exe | Select-Object -First 1).FullName
+          Start-Process -Wait -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', '/NORESTART'
+          $exe = "$env:LOCALAPPDATA\Programs\Quran\quran.exe"
+          if (-not (Test-Path $exe)) { Write-Error "not installed: $exe"; exit 1 }
+          Write-Host "installed: $exe"
+          Start-Process -Wait -FilePath "$env:LOCALAPPDATA\Programs\Quran\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quran-windows
+          path: dist/*-setup.exe
+          if-no-files-found: error

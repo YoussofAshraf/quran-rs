@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.youssofashraf.quran</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Quran</name>
+  <name xml:lang="ar">القرآن الكريم</name>
+  <summary>Read and listen to the Holy Quran</summary>
+  <summary xml:lang="ar">اقرأ القرآن الكريم واستمع إليه</summary>
+  <description>
+    <p>
+      Uthmani text of every surah, recitation by 20 reciters with an ayah
+      tracker, tafseer (word by word, al-Muyassar, Ibn Kathir, translation),
+      a daily page target with a streak, and reminders. English and Arabic.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.youssofashraf.quran.desktop</launchable>
+  <url type="homepage">https://github.com/YoussofAshraf/quran-rs</url>
+  <url type="bugtracker">https://github.com/YoussofAshraf/quran-rs/issues</url>
+  <developer id="io.github.youssofashraf">
+    <name>YoussofAshraf</name>
+  </developer>
+  <provides>
+    <binary>quran</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-22"/>
+  </releases>
+</component>

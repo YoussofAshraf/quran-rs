@@ -1,0 +1,58 @@
+name: Package (macOS)
+
+# A .dmg holding a universal (Apple silicon + Intel) Quran.app. The app is
+# ad-hoc signed, not notarized: first launch needs right-click > Open.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  dmg:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build both architectures
+        run: |
+          cargo build --release --locked --target aarch64-apple-darwin
+          cargo build --release --locked --target x86_64-apple-darwin
+          mkdir -p dist
+          lipo -create -output dist/quran \
+            target/aarch64-apple-darwin/release/quran \
+            target/x86_64-apple-darwin/release/quran
+          lipo -archs dist/quran
+
+      - name: Make app and disk image
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          stage=$(mktemp -d)
+          packaging/macos/bundle.sh dist/quran "$version" "$stage"
+          ln -s /Applications "$stage/Applications"
+          hdiutil create -volname Quran -srcfolder "$stage" -ov -format UDZO \
+            "dist/quran-$version-macos-universal.dmg"
+
+      - name: Check disk image
+        run: |
+          dmg=$(ls dist/*.dmg)
+          mnt=$(mktemp -d)
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg"
+          lipo -archs "$mnt/Quran.app/Contents/MacOS/quran"
+          codesign --verify --deep --strict "$mnt/Quran.app"
+          test -f "$mnt/Quran.app/Contents/Resources/quran.icns"
+          hdiutil detach "$mnt"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quran-macos
+          path: dist/*.dmg
+          if-no-files-found: error

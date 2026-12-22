@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Quran
+Name[ar]=القرآن الكريم
+GenericName=Quran reader and recitation
+GenericName[ar]=قراءة القرآن والاستماع إليه
+Comment=Read and listen to the Holy Quran, with tafseer and a daily page target
+Comment[ar]=اقرأ القرآن الكريم واستمع إليه، مع التفسير وورد يومي
+Exec=quran
+Icon=io.github.youssofashraf.quran
+Terminal=false
+Categories=Education;Literature;
+Keywords=Koran;Islam;Recitation;Tafsir;Tafseer;قرآن;تفسير;
+StartupWMClass=io.github.youssofashraf.quran

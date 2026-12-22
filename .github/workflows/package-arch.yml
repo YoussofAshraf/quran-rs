@@ -1,0 +1,44 @@
+name: Package (Arch Linux)
+
+# A pacman package built with makepkg from packaging/arch/PKGBUILD in an Arch
+# container, then installed there as a check. Install it with
+#   sudo pacman -U quran-*.pkg.tar.zst
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed git rust pkgconf \
+            alsa-lib gtk3 libxkbcommon wayland hicolor-icon-theme
+
+      - uses: actions/checkout@v4
+
+      - name: Build package
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          sed -i "s/^pkgver=.*/pkgver=$version/" packaging/arch/PKGBUILD
+          useradd -m builder
+          chown -R builder: .
+          su builder -c 'cd packaging/arch && makepkg -f --noconfirm'
+
+      - name: Install and check libraries
+        run: |
+          pacman -U --noconfirm packaging/arch/quran-*.pkg.tar.zst
+          test -x /usr/bin/quran
+          if ldd /usr/bin/quran | grep "not found"; then exit 1; fi
+          pacman -Qi quran | head -4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quran-arch
+          path: packaging/arch/quran-*.pkg.tar.zst
+          if-no-files-found: error

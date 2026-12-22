@@ -41,6 +41,62 @@ tray-icon = { version = "0.28", optional = true }
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = { version = "0.19", optional = true }
 
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+# Debian/Ubuntu package: cargo deb (see .github/workflows/package-debian.yml).
+[package.metadata.deb]
+maintainer = "YoussofAshraf <YoussofAshraf@users.noreply.github.com>"
+copyright = "2026, YoussofAshraf"
+section = "education"
+priority = "optional"
+depends = "$auto, libxkbcommon0, libwayland-client0"
+recommends = "libayatana-appindicator3-1"
+extended-description = """\
+Uthmani text of every surah, recitation by 20 reciters with an ayah tracker,
+tafseer (word by word, al-Muyassar, Ibn Kathir, translation), a daily page
+target with a streak, and reminders. English and Arabic."""
+assets = [
+    ["target/release/quran", "usr/bin/", "755"],
+    ["packaging/linux/io.github.youssofashraf.quran.desktop", "usr/share/applications/", "644"],
+    ["packaging/linux/io.github.youssofashraf.quran.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["packaging/icons/quran-16.png", "usr/share/icons/hicolor/16x16/apps/io.github.youssofashraf.quran.png", "644"],
+    ["packaging/icons/quran-32.png", "usr/share/icons/hicolor/32x32/apps/io.github.youssofashraf.quran.png", "644"],
+    ["packaging/icons/quran-48.png", "usr/share/icons/hicolor/48x48/apps/io.github.youssofashraf.quran.png", "644"],
+    ["packaging/icons/quran-64.png", "usr/share/icons/hicolor/64x64/apps/io.github.youssofashraf.quran.png", "644"],
+    ["packaging/icons/quran-128.png", "usr/share/icons/hicolor/128x128/apps/io.github.youssofashraf.quran.png", "644"],
+    ["packaging/icons/quran-256.png", "usr/share/icons/hicolor/256x256/apps/io.github.youssofashraf.quran.png", "644"],
+    ["packaging/icons/quran-512.png", "usr/share/icons/hicolor/512x512/apps/io.github.youssofashraf.quran.png", "644"],
+    ["assets/fonts/OFL-*.txt", "usr/share/doc/quran/", "644"],
+    ["README.md", "usr/share/doc/quran/", "644"],
+]
+
+# Fedora/RHEL package: cargo generate-rpm (see .github/workflows/package-fedora.yml).
+[package.metadata.generate-rpm]
+license = "MIT AND OFL-1.1"
+assets = [
+    { source = "target/release/quran", dest = "/usr/bin/quran", mode = "755" },
+    { source = "packaging/linux/io.github.youssofashraf.quran.desktop", dest = "/usr/share/applications/io.github.youssofashraf.quran.desktop", mode = "644" },
+    { source = "packaging/linux/io.github.youssofashraf.quran.metainfo.xml", dest = "/usr/share/metainfo/io.github.youssofashraf.quran.metainfo.xml", mode = "644" },
+    { source = "packaging/icons/quran-16.png", dest = "/usr/share/icons/hicolor/16x16/apps/io.github.youssofashraf.quran.png", mode = "644" },
+    { source = "packaging/icons/quran-32.png", dest = "/usr/share/icons/hicolor/32x32/apps/io.github.youssofashraf.quran.png", mode = "644" },
+    { source = "packaging/icons/quran-48.png", dest = "/usr/share/icons/hicolor/48x48/apps/io.github.youssofashraf.quran.png", mode = "644" },
+    { source = "packaging/icons/quran-64.png", dest = "/usr/share/icons/hicolor/64x64/apps/io.github.youssofashraf.quran.png", mode = "644" },
+    { source = "packaging/icons/quran-128.png", dest = "/usr/share/icons/hicolor/128x128/apps/io.github.youssofashraf.quran.png", mode = "644" },
+    { source = "packaging/icons/quran-256.png", dest = "/usr/share/icons/hicolor/256x256/apps/io.github.youssofashraf.quran.png", mode = "644" },
+    { source = "packaging/icons/quran-512.png", dest = "/usr/share/icons/hicolor/512x512/apps/io.github.youssofashraf.quran.png", mode = "644" },
+    { source = "LICENSE", dest = "/usr/share/licenses/quran/LICENSE", mode = "644", doc = true },
+    { source = "assets/fonts/OFL-Amiri.txt", dest = "/usr/share/licenses/quran/OFL-Amiri.txt", mode = "644", doc = true },
+    { source = "assets/fonts/OFL-NotoNaskhArabic.txt", dest = "/usr/share/licenses/quran/OFL-NotoNaskhArabic.txt", mode = "644", doc = true },
+]
+
+[package.metadata.generate-rpm.requires]
+libxkbcommon = "*"
+libwayland-client = "*"
+
+[package.metadata.generate-rpm.recommends]
+libayatana-appindicator-gtk3 = "*"
+
 [profile.release]
 lto = "thin"
 codegen-units = 1

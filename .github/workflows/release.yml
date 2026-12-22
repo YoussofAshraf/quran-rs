@@ -1,0 +1,56 @@
+name: Release
+
+# Push a tag like v0.1.0 (matching the version in Cargo.toml) to build every
+# package and attach them all to one GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches Cargo.toml
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "v$version" = "${GITHUB_REF_NAME}" || {
+            echo "tag ${GITHUB_REF_NAME} does not match Cargo.toml version $version"; exit 1; }
+
+  portable:
+    needs: version
+    uses: ./.github/workflows/build.yml
+  debian:
+    needs: version
+    uses: ./.github/workflows/package-debian.yml
+  fedora:
+    needs: version
+    uses: ./.github/workflows/package-fedora.yml
+  arch:
+    needs: version
+    uses: ./.github/workflows/package-arch.yml
+  windows:
+    needs: version
+    uses: ./.github/workflows/package-windows.yml
+  macos:
+    needs: version
+    uses: ./.github/workflows/package-macos.yml
+
+  publish:
+    needs: [portable, debian, fedora, arch, windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: ls -la dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

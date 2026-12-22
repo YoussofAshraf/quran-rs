@@ -1,0 +1,52 @@
+name: Package (Debian/Ubuntu)
+
+# A .deb for Debian 12+ and Ubuntu 22.04+ (x86_64), built on Ubuntu 22.04 for
+# its older glibc, then installed in a clean Debian container as a check.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  deb:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libgtk-3-dev libayatana-appindicator3-dev \
+            libxkbcommon-dev libwayland-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb
+
+      - name: Build package
+        run: cargo deb --locked
+
+      - name: Install in Debian 12 and check libraries
+        run: |
+          docker run --rm -v "$PWD/target/debian:/pkg:ro" debian:bookworm sh -euc '
+            apt-get update -qq
+            apt-get install -y -qq /pkg/*.deb >/dev/null
+            test -x /usr/bin/quran
+            test -f /usr/share/applications/io.github.youssofashraf.quran.desktop
+            if ldd /usr/bin/quran | grep "not found"; then exit 1; fi
+            dpkg -s quran | sed -n "s/^\(Version\|Depends\):/&/p"
+          '
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quran-debian
+          path: target/debian/*.deb
+          if-no-files-found: error
