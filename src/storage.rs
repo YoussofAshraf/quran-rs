@@ -95,7 +95,10 @@ impl Config {
             language: serde_json::from_value(get("language")).unwrap_or(d.language),
             theme: serde_json::from_value(get("theme")).unwrap_or(d.theme),
             quran_font: serde_json::from_value(get("quranFont")).unwrap_or(d.quran_font),
-            volume: get("volume").as_f64().filter(|f| (0.0..=1.0).contains(f)).map_or(d.volume, |f| f as f32),
+            volume: get("volume")
+                .as_f64()
+                .filter(|f| (0.0..=1.0).contains(f))
+                .map_or(d.volume, |f| f as f32),
             close_to_tray: get("closeToTray").as_bool().unwrap_or(d.close_to_tray),
         }
     }
@@ -111,7 +114,10 @@ pub struct Paths {
 impl Paths {
     pub fn system() -> Option<Paths> {
         let p = ProjectDirs::from("io.github", "youssofashraf", "quran")?;
-        Some(Paths { config: p.config_dir().to_path_buf(), data: p.data_dir().to_path_buf() })
+        Some(Paths {
+            config: p.config_dir().to_path_buf(),
+            data: p.data_dir().to_path_buf(),
+        })
     }
 
     pub fn config_file(&self) -> PathBuf {
@@ -133,7 +139,9 @@ fn read_json(path: &Path) -> Option<Value> {
 
 /// Writes `bytes` to `path` through a temporary file in the same directory.
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let dir = path.parent().ok_or_else(|| std::io::Error::other("no parent directory"))?;
+    let dir = path
+        .parent()
+        .ok_or_else(|| std::io::Error::other("no parent directory"))?;
     fs::create_dir_all(dir)?;
     let tmp = path.with_extension("json.tmp");
     {
@@ -155,7 +163,9 @@ fn omarchy_state() -> Option<Value> {
 }
 
 pub fn load_config(paths: &Paths) -> Config {
-    read_json(&paths.config_file()).map(|v| Config::adopt(&v)).unwrap_or_default()
+    read_json(&paths.config_file())
+        .map(|v| Config::adopt(&v))
+        .unwrap_or_default()
 }
 
 /// The saved state, or the plugin's, or the defaults. The flag says whether
@@ -191,12 +201,17 @@ mod tests {
     fn temp_paths(name: &str) -> Paths {
         let base = std::env::temp_dir().join(format!("quran-test-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
-        Paths { config: base.join("config"), data: base.join("data") }
+        Paths {
+            config: base.join("config"),
+            data: base.join("data"),
+        }
     }
 
     #[test]
     fn config_validates() {
-        let c = Config::adopt(&serde_json::json!({ "language": "ar", "theme": "purple", "volume": 7, "closeToTray": false }));
+        let c = Config::adopt(
+            &serde_json::json!({ "language": "ar", "theme": "purple", "volume": 7, "closeToTray": false }),
+        );
         assert_eq!(c.language, LangChoice::Ar);
         assert_eq!(c.theme, ThemeChoice::Auto);
         assert_eq!(c.volume, 1.0);
@@ -206,12 +221,18 @@ mod tests {
     #[test]
     fn state_and_config_round_trip_on_disk() {
         let p = temp_paths("rt");
-        let mut s = State::default();
-        s.surah = 67;
-        s.ayah = 3;
+        let s = State {
+            surah: 67,
+            ayah: 3,
+            ..Default::default()
+        };
         save_state(&p, &s).unwrap();
         assert_eq!(load_state(&p).0, s);
-        let c = Config { language: LangChoice::En, volume: 0.5, ..Config::default() };
+        let c = Config {
+            language: LangChoice::En,
+            volume: 0.5,
+            ..Config::default()
+        };
         save_config(&p, &c).unwrap();
         assert_eq!(load_config(&p), c);
         assert!(!p.data.join("state.json.tmp").exists());

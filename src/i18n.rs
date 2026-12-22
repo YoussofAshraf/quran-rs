@@ -8,7 +8,9 @@ use serde_json::Value;
 
 use crate::model::arabic_digits;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize, Default)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize, Default,
+)]
 #[serde(rename_all = "lowercase")]
 pub enum Lang {
     #[default]
@@ -44,7 +46,9 @@ fn load(src: &str) -> Table {
         let e = match v {
             Value::String(s) => Entry::Text(s.clone()),
             Value::Object(m) => Entry::Plural(
-                m.iter().filter_map(|(f, s)| Some((f.clone(), s.as_str()?.to_string()))).collect(),
+                m.iter()
+                    .filter_map(|(f, s)| Some((f.clone(), s.as_str()?.to_string())))
+                    .collect(),
             ),
             _ => continue,
         };
@@ -67,7 +71,11 @@ fn table(lang: Lang) -> &'static Table {
 pub fn plural_form(lang: Lang, n: u64) -> &'static str {
     match lang {
         Lang::En => {
-            if n == 1 { "one" } else { "other" }
+            if n == 1 {
+                "one"
+            } else {
+                "other"
+            }
         }
         Lang::Ar => match (n, n % 100) {
             (0, _) => "zero",
@@ -121,7 +129,10 @@ pub fn tn(lang: Lang, key: &str, n: u64, args: &[&str]) -> String {
     let e = table(lang).get(key).or_else(|| EN.get(key));
     match e {
         Some(Entry::Plural(m)) => {
-            let s = m.get(plural_form(lang, n)).or_else(|| m.get("other")).map_or(key, |s| s);
+            let s = m
+                .get(plural_form(lang, n))
+                .or_else(|| m.get("other"))
+                .map_or(key, |s| s);
             fill(s, &all)
         }
         Some(Entry::Text(s)) => fill(s, &all),
@@ -147,7 +158,10 @@ mod tests {
 
     #[test]
     fn args_and_fallbacks() {
-        assert_eq!(ta(Lang::En, "status.position", &["3", "7", "Alafasy"]), "Ayah 3 of 7 · Alafasy");
+        assert_eq!(
+            ta(Lang::En, "status.position", &["3", "7", "Alafasy"]),
+            "Ayah 3 of 7 · Alafasy"
+        );
         assert_eq!(t(Lang::En, "no.such.key"), "no.such.key");
         // The Arabic card leaves the separate Arabic sources line empty on purpose.
         assert_eq!(t(Lang::Ar, "tafsir.sourcesAr"), "");

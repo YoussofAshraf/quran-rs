@@ -5,7 +5,6 @@
 use std::sync::LazyLock;
 use std::time::Duration;
 
-
 use crate::model::{self, SurahError, SurahText};
 use crate::tafsir::{self, Part, Tafsir, TafsirError};
 
@@ -15,7 +14,11 @@ pub const MAX_JSON: usize = 4_000_000;
 pub const MAX_AUDIO: usize = 16_000_000;
 pub const TIMEOUT: Duration = Duration::from_secs(25);
 
-const HOSTS: [&str; 3] = ["https://api.alquran.cloud/", "https://cdn.islamic.network/", "https://api.quran.com/"];
+const HOSTS: [&str; 3] = [
+    "https://api.alquran.cloud/",
+    "https://cdn.islamic.network/",
+    "https://api.quran.com/",
+];
 
 static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
     reqwest::Client::builder()
@@ -45,7 +48,11 @@ pub async fn get(url: &str, max: usize) -> Result<Vec<u8>, FetchError> {
     if !HOSTS.iter().any(|h| url.starts_with(h)) {
         return Err(FetchError::Refused);
     }
-    let resp = CLIENT.get(url).send().await.map_err(|_| FetchError::Network)?;
+    let resp = CLIENT
+        .get(url)
+        .send()
+        .await
+        .map_err(|_| FetchError::Network)?;
     let code = resp.status().as_u16();
     if code != 200 {
         return Err(FetchError::Status(code));
@@ -80,9 +87,12 @@ pub async fn fetch_surah(surah: u16, reciter: String) -> Result<SurahText, LoadE
     })?;
     let text = std::str::from_utf8(&body).map_err(|_| LoadError::Data)?;
     model::parse_surah(text, surah, &reciter).map_err(|e| match e {
-        SurahError::Parse | SurahError::Shape | SurahError::Surah | SurahError::Count | SurahError::Ayah | SurahError::Audio => {
-            LoadError::Data
-        }
+        SurahError::Parse
+        | SurahError::Shape
+        | SurahError::Surah
+        | SurahError::Count
+        | SurahError::Ayah
+        | SurahError::Audio => LoadError::Data,
     })
 }
 
@@ -95,10 +105,22 @@ pub async fn fetch_tafsir(surah: u16, ayah: u16) -> Result<Tafsir, TafsirError> 
     }
     let parts = futures::future::join_all(urls.iter().map(|u| async move {
         match get(u, MAX_JSON).await {
-            Ok(body) => Part { code: 200, body: String::from_utf8_lossy(&body).into_owned() },
-            Err(FetchError::Status(c)) => Part { code: c, body: String::new() },
-            Err(FetchError::TooLarge | FetchError::Refused) => Part { code: 413, body: String::new() },
-            Err(FetchError::Network) => Part { code: 0, body: String::new() },
+            Ok(body) => Part {
+                code: 200,
+                body: String::from_utf8_lossy(&body).into_owned(),
+            },
+            Err(FetchError::Status(c)) => Part {
+                code: c,
+                body: String::new(),
+            },
+            Err(FetchError::TooLarge | FetchError::Refused) => Part {
+                code: 413,
+                body: String::new(),
+            },
+            Err(FetchError::Network) => Part {
+                code: 0,
+                body: String::new(),
+            },
         }
     }))
     .await;
@@ -119,9 +141,21 @@ mod tests {
 
     #[test]
     fn refuses_other_hosts() {
-        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
-        assert_eq!(rt.block_on(get("https://example.com/", 10)), Err(FetchError::Refused));
-        assert_eq!(rt.block_on(get("http://api.alquran.cloud/v1/surah/1", 10)), Err(FetchError::Refused));
-        assert_eq!(rt.block_on(fetch_audio("https://evil.example/x.mp3".into())), Err(FetchError::Refused));
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        assert_eq!(
+            rt.block_on(get("https://example.com/", 10)),
+            Err(FetchError::Refused)
+        );
+        assert_eq!(
+            rt.block_on(get("http://api.alquran.cloud/v1/surah/1", 10)),
+            Err(FetchError::Refused)
+        );
+        assert_eq!(
+            rt.block_on(fetch_audio("https://evil.example/x.mp3".into())),
+            Err(FetchError::Refused)
+        );
     }
 }

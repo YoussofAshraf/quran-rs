@@ -103,11 +103,19 @@ impl Audio {
 
     /// How far into the current ayah playback is.
     pub fn position(&self) -> Duration {
-        self.player.lock().ok().and_then(|p| p.as_ref().map(|p| p.get_pos())).unwrap_or_default()
+        self.player
+            .lock()
+            .ok()
+            .and_then(|p| p.as_ref().map(|p| p.get_pos()))
+            .unwrap_or_default()
     }
 }
 
-fn run(rx: mpsc::Receiver<Cmd>, events: fmpsc::UnboundedSender<Event>, slot: Arc<Mutex<Option<Arc<Player>>>>) {
+fn run(
+    rx: mpsc::Receiver<Cmd>,
+    events: fmpsc::UnboundedSender<Event>,
+    slot: Arc<Mutex<Option<Arc<Player>>>>,
+) {
     // Opened lazily, on the first command that needs it, so a machine with
     // no sound device can still read.
     let mut sink: Option<rodio::MixerDeviceSink> = None;
@@ -173,7 +181,9 @@ fn enqueue(p: &Player, id: Id, bytes: Vec<u8>, events: &fmpsc::UnboundedSender<E
         }
     };
     // MP3 at the CDN's 128 kbit/s when the stream doesn't say.
-    let duration = decoder.total_duration().unwrap_or(Duration::from_millis(len * 8 / 128));
+    let duration = decoder
+        .total_duration()
+        .unwrap_or(Duration::from_millis(len * 8 / 128));
     let (e1, e2) = (events.clone(), events.clone());
     p.append(EmptyCallback::new(Box::new(move || {
         let _ = e1.unbounded_send(Event::Started(id, duration));

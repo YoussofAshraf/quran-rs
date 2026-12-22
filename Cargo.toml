@@ -37,7 +37,6 @@ sys-locale = "0.3"
 log = "0.4"
 env_logger = "0.11"
 tray-icon = { version = "0.28", optional = true }
-image = { version = "0.25", default-features = false, features = ["png"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = { version = "0.19", optional = true }
@@ -46,3 +45,9 @@ gtk = { version = "0.19", optional = true }
 lto = "thin"
 codegen-units = 1
 strip = true
+
+# iced_graphics 0.14.0 with a one-line fix for single-line right-to-left text,
+# which upstream draws shifted right by the unused width. See
+# patches/README.md.
+[patch.crates-io]
+iced_graphics = { path = "patches/iced_graphics" }

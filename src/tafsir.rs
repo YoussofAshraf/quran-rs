@@ -39,7 +39,9 @@ pub fn tafsir_urls(surah: i64, ayah: i64, count: i64) -> Vec<String> {
     }
     let key = format!("{surah}:{ayah}");
     vec![
-        format!("{TAFSIR_API}verses/by_key/{key}?words=true&word_fields=text_uthmani&translations={TRANSLATION_SAHIH}"),
+        format!(
+            "{TAFSIR_API}verses/by_key/{key}?words=true&word_fields=text_uthmani&translations={TRANSLATION_SAHIH}"
+        ),
         format!("{TAFSIR_API}tafsirs/{TAFSIR_MUYASSAR}/by_ayah/{key}"),
         format!("{TAFSIR_API}tafsirs/{TAFSIR_KATHIR}/by_ayah/{key}"),
         format!("{TAFSIR_API}tafsirs/{TAFSIR_KATHIR_AR}/by_ayah/{key}"),
@@ -67,7 +69,10 @@ pub fn decode_entities(s: &str) -> String {
                     Some(hex) => u32::from_str_radix(hex, 16).ok(),
                     None => num.parse::<u32>().ok(),
                 };
-                return match code.filter(|&c| c > 31 && c != 127).and_then(char::from_u32) {
+                return match code
+                    .filter(|&c| c > 31 && c != 127)
+                    .and_then(char::from_u32)
+                {
                     Some(ch) => ch.to_string(),
                     None => " ".to_string(),
                 };
@@ -106,7 +111,8 @@ pub fn squash(s: &str) -> String {
 
 // Rust's regex has no backreferences, so `<(sup|script|style)…</\1>` is three.
 static DROP_RES: LazyLock<[Regex; 3]> = LazyLock::new(|| {
-    ["sup", "script", "style"].map(|t| Regex::new(&format!(r"(?is)<{t}\b[^>]*>.*?</{t}\s*>")).unwrap())
+    ["sup", "script", "style"]
+        .map(|t| Regex::new(&format!(r"(?is)<{t}\b[^>]*>.*?</{t}\s*>")).unwrap())
 });
 static TAG_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"<[^>]*>").unwrap());
 static HEAD_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)<\s*h[1-6]\b[^>]*>").unwrap());
@@ -141,7 +147,8 @@ fn plain_value(v: &Value, max: usize) -> String {
 
 /// Arabic letters and no Latin ones: a quoted ayah or Arabic phrase.
 pub fn is_arabic_line(t: &str) -> bool {
-    t.chars().any(|c| ('\u{0600}'..='\u{06FF}').contains(&c)) && !t.chars().any(|c| c.is_ascii_alphabetic())
+    t.chars().any(|c| ('\u{0600}'..='\u{06FF}').contains(&c))
+        && !t.chars().any(|c| c.is_ascii_alphabetic())
 }
 
 /// One paragraph of commentary.
@@ -172,7 +179,11 @@ pub fn html_blocks(html: &str) -> Vec<Block> {
             continue;
         }
         total += text.chars().count();
-        out.push(Block { heading, arabic: !heading && is_arabic_line(&text), text });
+        out.push(Block {
+            heading,
+            arabic: !heading && is_arabic_line(&text),
+            text,
+        });
     }
     out
 }
@@ -205,7 +216,10 @@ pub fn split_responses(raw: &str) -> Vec<Part> {
     let mut out = Vec::new();
     let mut i = 0;
     while i + 1 < p.len() {
-        out.push(Part { code: p[i + 1].parse().unwrap_or(0), body: p[i].to_string() });
+        out.push(Part {
+            code: p[i + 1].parse().unwrap_or(0),
+            body: p[i].to_string(),
+        });
         i += 2;
     }
     out
@@ -233,12 +247,11 @@ pub fn covered_ayat(verses: &Value, surah: u16, ayah: u16) -> (u16, u16) {
     let mut nums: Vec<u16> = Vec::new();
     if let Some(obj) = verses.as_object() {
         for k in obj.keys().take(usize::from(MAX_AYAT)) {
-            if let Some(c) = KEY_RE.captures(k) {
-                if c[1].parse::<u16>().ok() == Some(surah) {
-                    if let Ok(a) = c[2].parse::<u16>() {
-                        nums.push(a);
-                    }
-                }
+            if let Some(c) = KEY_RE.captures(k)
+                && c[1].parse::<u16>().ok() == Some(surah)
+                && let Ok(a) = c[2].parse::<u16>()
+            {
+                nums.push(a);
             }
         }
     }
@@ -286,7 +299,11 @@ pub enum TafsirError {
 }
 
 /// The tafsir text of an answer, if it is the resource asked for and covers this ayah.
-fn tafsir_text<'a>(doc: &'a Option<Value>, resource: i64, key: &str) -> Option<(&'a str, &'a Value)> {
+fn tafsir_text<'a>(
+    doc: &'a Option<Value>,
+    resource: i64,
+    key: &str,
+) -> Option<(&'a str, &'a Value)> {
     let t = &doc.as_ref()?["tafsir"];
     let text = t["text"].as_str()?;
     if t["resource_id"].as_i64() != Some(resource) {
@@ -305,7 +322,13 @@ pub fn parse_tafsir(parts: &[Part], surah: u16, ayah: u16) -> Result<Tafsir, Taf
         return Err(TafsirError::Network);
     }
     let key = format!("{surah}:{ayah}");
-    let mut out = Tafsir { surah, ayah, kathir_from: ayah, kathir_to: ayah, ..Default::default() };
+    let mut out = Tafsir {
+        surah,
+        ayah,
+        kathir_from: ayah,
+        kathir_to: ayah,
+        ..Default::default()
+    };
     let mut any = false;
 
     if let Some(doc) = parse_json(parts.first()) {
@@ -319,7 +342,11 @@ pub fn parse_tafsir(parts: &[Part], surah: u16, ayah: u16) -> Result<Tafsir, Taf
                     if w["char_type_name"].as_str() != Some("word") {
                         continue;
                     }
-                    let src = if crate::model::truthy(&w["text_uthmani"]) { &w["text_uthmani"] } else { &w["text"] };
+                    let src = if crate::model::truthy(&w["text_uthmani"]) {
+                        &w["text_uthmani"]
+                    } else {
+                        &w["text"]
+                    };
                     let ar = plain_value(src, 80);
                     if ar.is_empty() {
                         continue;
@@ -331,7 +358,11 @@ pub fn parse_tafsir(parts: &[Part], surah: u16, ayah: u16) -> Result<Tafsir, Taf
                     });
                 }
             }
-            if let Some(t) = v["translations"].as_array().and_then(|t| t.first()).filter(|t| crate::model::truthy(t)) {
+            if let Some(t) = v["translations"]
+                .as_array()
+                .and_then(|t| t.first())
+                .filter(|t| crate::model::truthy(t))
+            {
                 out.translation = plain_value(&t["text"], 4000);
             }
             out.juz = small_int(&v["juz_number"], 30);
@@ -357,7 +388,10 @@ pub fn parse_tafsir(parts: &[Part], surah: u16, ayah: u16) -> Result<Tafsir, Taf
 
     let ka = parse_json(parts.get(3));
     if let Some((text, _)) = tafsir_text(&ka, TAFSIR_KATHIR_AR, &key) {
-        out.kathir_ar = html_blocks(text).into_iter().map(|b| Block { arabic: false, ..b }).collect();
+        out.kathir_ar = html_blocks(text)
+            .into_iter()
+            .map(|b| Block { arabic: false, ..b })
+            .collect();
         any |= !out.kathir_ar.is_empty();
     }
 

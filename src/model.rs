@@ -33,26 +33,106 @@ pub struct Reciter {
 /// Only these identifiers are ever put in a URL, so a setting or a saved
 /// state can't steer the request elsewhere.
 pub static RECITERS: [Reciter; 20] = [
-    Reciter { id: "ar.alafasy", ar: "مشاري العفاسي", en: "Mishary Alafasy" },
-    Reciter { id: "ar.abdulsamad", ar: "عبد الباسط عبد الصمد", en: "Abdul Basit Abdul Samad" },
-    Reciter { id: "ar.abdulbasitmurattal", ar: "عبد الباسط (مرتل)", en: "Abdul Basit (Murattal)" },
-    Reciter { id: "ar.husary", ar: "محمود خليل الحصري", en: "Mahmoud Khalil Al-Husary" },
-    Reciter { id: "ar.husarymujawwad", ar: "الحصري (المجود)", en: "Al-Husary (Mujawwad)" },
-    Reciter { id: "ar.minshawi", ar: "محمد صديق المنشاوي", en: "Muhammad Siddiq Al-Minshawi" },
-    Reciter { id: "ar.minshawimujawwad", ar: "المنشاوي (المجود)", en: "Al-Minshawi (Mujawwad)" },
-    Reciter { id: "ar.abdurrahmaansudais", ar: "عبد الرحمن السديس", en: "Abdurrahman As-Sudais" },
-    Reciter { id: "ar.saoodshuraym", ar: "سعود الشريم", en: "Saud Ash-Shuraim" },
-    Reciter { id: "ar.mahermuaiqly", ar: "ماهر المعيقلي", en: "Maher Al-Muaiqly" },
-    Reciter { id: "ar.shaatree", ar: "أبو بكر الشاطري", en: "Abu Bakr Ash-Shatri" },
-    Reciter { id: "ar.ahmedajamy", ar: "أحمد بن علي العجمي", en: "Ahmed Al-Ajamy" },
-    Reciter { id: "ar.hudhaify", ar: "علي الحذيفي", en: "Ali Al-Hudhaifi" },
-    Reciter { id: "ar.muhammadayyoub", ar: "محمد أيوب", en: "Muhammad Ayyub" },
-    Reciter { id: "ar.muhammadjibreel", ar: "محمد جبريل", en: "Muhammad Jibreel" },
-    Reciter { id: "ar.abdullahbasfar", ar: "عبد الله بصفر", en: "Abdullah Basfar" },
-    Reciter { id: "ar.hanirifai", ar: "هاني الرفاعي", en: "Hani Ar-Rifai" },
-    Reciter { id: "ar.ibrahimakhbar", ar: "إبراهيم الأخضر", en: "Ibrahim Al-Akhdar" },
-    Reciter { id: "ar.aymanswoaid", ar: "أيمن سويد", en: "Ayman Suwaid" },
-    Reciter { id: "ar.parhizgar", ar: "شهريار پرهيزگار", en: "Shahriar Parhizgar" },
+    Reciter {
+        id: "ar.alafasy",
+        ar: "مشاري العفاسي",
+        en: "Mishary Alafasy",
+    },
+    Reciter {
+        id: "ar.abdulsamad",
+        ar: "عبد الباسط عبد الصمد",
+        en: "Abdul Basit Abdul Samad",
+    },
+    Reciter {
+        id: "ar.abdulbasitmurattal",
+        ar: "عبد الباسط (مرتل)",
+        en: "Abdul Basit (Murattal)",
+    },
+    Reciter {
+        id: "ar.husary",
+        ar: "محمود خليل الحصري",
+        en: "Mahmoud Khalil Al-Husary",
+    },
+    Reciter {
+        id: "ar.husarymujawwad",
+        ar: "الحصري (المجود)",
+        en: "Al-Husary (Mujawwad)",
+    },
+    Reciter {
+        id: "ar.minshawi",
+        ar: "محمد صديق المنشاوي",
+        en: "Muhammad Siddiq Al-Minshawi",
+    },
+    Reciter {
+        id: "ar.minshawimujawwad",
+        ar: "المنشاوي (المجود)",
+        en: "Al-Minshawi (Mujawwad)",
+    },
+    Reciter {
+        id: "ar.abdurrahmaansudais",
+        ar: "عبد الرحمن السديس",
+        en: "Abdurrahman As-Sudais",
+    },
+    Reciter {
+        id: "ar.saoodshuraym",
+        ar: "سعود الشريم",
+        en: "Saud Ash-Shuraim",
+    },
+    Reciter {
+        id: "ar.mahermuaiqly",
+        ar: "ماهر المعيقلي",
+        en: "Maher Al-Muaiqly",
+    },
+    Reciter {
+        id: "ar.shaatree",
+        ar: "أبو بكر الشاطري",
+        en: "Abu Bakr Ash-Shatri",
+    },
+    Reciter {
+        id: "ar.ahmedajamy",
+        ar: "أحمد بن علي العجمي",
+        en: "Ahmed Al-Ajamy",
+    },
+    Reciter {
+        id: "ar.hudhaify",
+        ar: "علي الحذيفي",
+        en: "Ali Al-Hudhaifi",
+    },
+    Reciter {
+        id: "ar.muhammadayyoub",
+        ar: "محمد أيوب",
+        en: "Muhammad Ayyub",
+    },
+    Reciter {
+        id: "ar.muhammadjibreel",
+        ar: "محمد جبريل",
+        en: "Muhammad Jibreel",
+    },
+    Reciter {
+        id: "ar.abdullahbasfar",
+        ar: "عبد الله بصفر",
+        en: "Abdullah Basfar",
+    },
+    Reciter {
+        id: "ar.hanirifai",
+        ar: "هاني الرفاعي",
+        en: "Hani Ar-Rifai",
+    },
+    Reciter {
+        id: "ar.ibrahimakhbar",
+        ar: "إبراهيم الأخضر",
+        en: "Ibrahim Al-Akhdar",
+    },
+    Reciter {
+        id: "ar.aymanswoaid",
+        ar: "أيمن سويد",
+        en: "Ayman Suwaid",
+    },
+    Reciter {
+        id: "ar.parhizgar",
+        ar: "شهريار پرهيزگار",
+        en: "Shahriar Parhizgar",
+    },
 ];
 
 pub const DEFAULT_RECITER: &str = "ar.alafasy";
@@ -173,7 +253,9 @@ pub(crate) fn truthy(v: &Value) -> bool {
 fn as_int(v: &Value) -> Option<i64> {
     match v {
         Value::Number(n) => n.as_i64().or_else(|| {
-            n.as_f64().filter(|f| f.fract() == 0.0 && f.abs() < 1e15).map(|f| f as i64)
+            n.as_f64()
+                .filter(|f| f.fract() == 0.0 && f.abs() < 1e15)
+                .map(|f| f as i64)
         }),
         _ => None,
     }
@@ -213,9 +295,18 @@ pub fn parse_surah(raw: &str, surah: u16, reciter_id: &str) -> Result<SurahText,
         if i == 0 {
             text = strip_basmala(&text, surah);
         }
-        ayat.push(Ayah { n: n as u16, text, audio: audio.to_string(), sajda: truthy(&a["sajda"]) });
+        ayat.push(Ayah {
+            n: n as u16,
+            text,
+            audio: audio.to_string(),
+            sajda: truthy(&a["sajda"]),
+        });
     }
-    Ok(SurahText { surah, reciter: reciter_id.to_string(), ayat })
+    Ok(SurahText {
+        surah,
+        reciter: reciter_id.to_string(),
+        ayat,
+    })
 }
 
 /// Western digits to Arabic-Indic, for ayah numbers and the Arabic interface.
@@ -280,13 +371,19 @@ pub fn after(surah: u16, ayah: u16, count: u16, repeat: Repeat, auto_next: bool)
         return Some(Pos { surah, ayah });
     }
     if ayah < count {
-        return Some(Pos { surah, ayah: ayah + 1 });
+        return Some(Pos {
+            surah,
+            ayah: ayah + 1,
+        });
     }
     if repeat == Repeat::Surah {
         return Some(Pos { surah, ayah: 1 });
     }
     if auto_next {
-        return Some(Pos { surah: if surah < SURAH_COUNT { surah + 1 } else { 1 }, ayah: 1 });
+        return Some(Pos {
+            surah: if surah < SURAH_COUNT { surah + 1 } else { 1 },
+            ayah: 1,
+        });
     }
     None
 }
@@ -343,10 +440,14 @@ pub fn page_of(surah: u16, ayah: u16) -> u16 {
 pub fn page_of_in(table: &[(u8, u16)], surah: u16, ayah: u16) -> u16 {
     let (mut lo, mut hi) = (0usize, table.len() - 1);
     while lo < hi {
-        let mid = (lo + hi + 1) / 2;
+        let mid = (lo + hi).div_ceil(2);
         let (s, a) = table[mid];
         let s = u16::from(s);
-        if s < surah || (s == surah && a <= ayah) { lo = mid } else { hi = mid - 1 }
+        if s < surah || (s == surah && a <= ayah) {
+            lo = mid
+        } else {
+            hi = mid - 1
+        }
     }
     lo as u16 + 1
 }
@@ -354,16 +455,25 @@ pub fn page_of_in(table: &[(u8, u16)], surah: u16, ayah: u16) -> u16 {
 /// Where page `p` starts.
 pub fn page_start(p: u16) -> Pos {
     let (s, a) = PAGE_START[usize::from(p.clamp(1, PAGES)) - 1];
-    Pos { surah: u16::from(s), ayah: a }
+    Pos {
+        surah: u16::from(s),
+        ayah: a,
+    }
 }
 
 /// The ayah after `(surah, ayah)` in the mushaf, or `None` after an-Nas.
 pub fn next_in_mushaf(surah: u16, ayah: u16, count: u16) -> Option<Pos> {
     if ayah < count {
-        return Some(Pos { surah, ayah: ayah + 1 });
+        return Some(Pos {
+            surah,
+            ayah: ayah + 1,
+        });
     }
     if surah < SURAH_COUNT {
-        return Some(Pos { surah: surah + 1, ayah: 1 });
+        return Some(Pos {
+            surah: surah + 1,
+            ayah: 1,
+        });
     }
     None
 }
@@ -401,7 +511,11 @@ pub type History = BTreeMap<String, u16>;
 
 /// Today's pages read, from saved reading progress (empty on a new day).
 pub fn pages_today<'a>(reading: &'a Reading, today: &str) -> &'a [u16] {
-    if reading.day == today { &reading.pages } else { &[] }
+    if reading.day == today {
+        &reading.pages
+    } else {
+        &[]
+    }
 }
 
 /// What [`record_page`] returns.
@@ -416,7 +530,13 @@ pub struct Recorded {
 }
 
 /// Records `page` as read today. History keeps the last 60 days.
-pub fn record_page(reading: &Reading, history: &History, today: &str, page: u16, target: u16) -> Recorded {
+pub fn record_page(
+    reading: &Reading,
+    history: &History,
+    today: &str,
+    page: u16,
+    target: u16,
+) -> Recorded {
     let mut pages = pages_today(reading, today).to_vec();
     let fresh = !pages.contains(&page);
     if fresh {
@@ -425,11 +545,18 @@ pub fn record_page(reading: &Reading, history: &History, today: &str, page: u16,
     let mut keys: Vec<&String> = history.keys().filter(|k| is_day_key(k)).collect();
     keys.sort();
     let skip = keys.len().saturating_sub(59);
-    let mut h: History = keys[skip..].iter().map(|k| ((*k).clone(), history[*k])).collect();
+    let mut h: History = keys[skip..]
+        .iter()
+        .map(|k| ((*k).clone(), history[*k]))
+        .collect();
     h.insert(today.to_string(), pages.len() as u16);
     let count = pages.len();
     Recorded {
-        reading: Reading { day: today.to_string(), pages, last_page: page },
+        reading: Reading {
+            day: today.to_string(),
+            pages,
+            last_page: page,
+        },
         history: h,
         fresh,
         reached_target: fresh && count == usize::from(target),
@@ -447,7 +574,11 @@ pub fn previous_day(k: &str) -> String {
 /// today's target isn't met yet, so the streak doesn't look lost in the morning).
 pub fn streak(history: &History, today: &str, target: u16) -> u32 {
     let met = |d: &str| history.get(d).copied().unwrap_or(0) >= target;
-    let mut day = if met(today) { today.to_string() } else { previous_day(today) };
+    let mut day = if met(today) {
+        today.to_string()
+    } else {
+        previous_day(today)
+    };
     let mut n = 0;
     while met(&day) && n < 3650 {
         n += 1;
@@ -484,10 +615,10 @@ pub fn normalize_times<S: AsRef<str>>(list: &[S]) -> Vec<String> {
         if out.len() >= 8 {
             break;
         }
-        if let Some(m) = parse_time(t.as_ref()) {
-            if !out.contains(&m) {
-                out.push(m);
-            }
+        if let Some(m) = parse_time(t.as_ref())
+            && !out.contains(&m)
+        {
+            out.push(m);
         }
     }
     out.sort_unstable();
@@ -496,8 +627,15 @@ pub fn normalize_times<S: AsRef<str>>(list: &[S]) -> Vec<String> {
 
 /// When the next reminder is due after `now` (local time), or `None`.
 /// `days` is seven booleans, Sunday first.
-pub fn next_reminder<S: AsRef<str>>(now: NaiveDateTime, times: &[S], days: &[bool; 7]) -> Option<NaiveDateTime> {
-    let mins: Vec<u16> = normalize_times(times).iter().filter_map(|t| parse_time(t)).collect();
+pub fn next_reminder<S: AsRef<str>>(
+    now: NaiveDateTime,
+    times: &[S],
+    days: &[bool; 7],
+) -> Option<NaiveDateTime> {
+    let mins: Vec<u16> = normalize_times(times)
+        .iter()
+        .filter_map(|t| parse_time(t))
+        .collect();
     if mins.is_empty() || !days.contains(&true) {
         return None;
     }
@@ -507,7 +645,11 @@ pub fn next_reminder<S: AsRef<str>>(now: NaiveDateTime, times: &[S], days: &[boo
             continue;
         }
         for &m in &mins {
-            let at = day.and_time(NaiveTime::from_hms_opt(u32::from(m / 60), u32::from(m % 60), 0)?);
+            let at = day.and_time(NaiveTime::from_hms_opt(
+                u32::from(m / 60),
+                u32::from(m % 60),
+                0,
+            )?);
             if at > now {
                 return Some(at);
             }
@@ -518,7 +660,10 @@ pub fn next_reminder<S: AsRef<str>>(now: NaiveDateTime, times: &[S], days: &[boo
 
 /// A reminder message: no control characters, at most 200 characters.
 pub fn clean_message(m: &str) -> String {
-    m.chars().map(|c| if is_control(c) { ' ' } else { c }).take(200).collect()
+    m.chars()
+        .map(|c| if is_control(c) { ' ' } else { c })
+        .take(200)
+        .collect()
 }
 
 // ---------- Names and search ----------
@@ -529,9 +674,18 @@ pub fn strip_marks(s: &str) -> String {
     s.chars()
         .filter(|&c| {
             let u = c as u32;
-            !((0x064B..=0x0670).contains(&u) || u == 0x065F || (0x06D6..=0x06ED).contains(&u) || u == 0x0640)
+            !((0x064B..=0x0670).contains(&u)
+                || u == 0x065F
+                || (0x06D6..=0x06ED).contains(&u)
+                || u == 0x0640)
         })
-        .map(|c| if matches!(c, 'ٱ' | 'أ' | 'إ' | 'آ') { 'ا' } else { c })
+        .map(|c| {
+            if matches!(c, 'ٱ' | 'أ' | 'إ' | 'آ') {
+                'ا'
+            } else {
+                c
+            }
+        })
         .collect()
 }
 
@@ -549,7 +703,13 @@ pub fn surah_matches(n: u16, query: &str) -> bool {
         return true;
     }
     let s = data::surah(n);
-    let hay = format!("{} {} {} {}", n, s.name.to_lowercase(), plain_arabic_name(n), s.meaning.to_lowercase());
+    let hay = format!(
+        "{} {} {} {}",
+        n,
+        s.name.to_lowercase(),
+        plain_arabic_name(n),
+        s.meaning.to_lowercase()
+    );
     // Searching "baqara" should also find "Al-Baqara" typed as "al baqara".
     let fold = |x: &str| x.replace(['-', '\''], " ");
     hay.contains(&q) || fold(&hay).contains(&fold(&q))
@@ -648,7 +808,10 @@ pub fn adopt_state(s: &Value) -> State {
     if let Some(b) = get("autoNext").as_bool() {
         out.auto_next = b;
     }
-    if let Some(f) = get("fontScale").as_f64().filter(|f| (0.7..=2.0).contains(f)) {
+    if let Some(f) = get("fontScale")
+        .as_f64()
+        .filter(|f| (0.7..=2.0).contains(f))
+    {
         out.font_scale = ((f * 10.0).round() / 10.0) as f32;
     }
     if let Some(t) = whole_in(get("target"), 1.0, 60.0) {
@@ -660,17 +823,25 @@ pub fn adopt_state(s: &Value) -> State {
 
     let r = get("reading");
     let last_page = whole_in(&r["lastPage"], 0.0, f64::from(PAGES)).unwrap_or(0) as u16;
-    match (r["day"].as_str().filter(|d| is_day_key(d)), r["pages"].as_array()) {
+    match (
+        r["day"].as_str().filter(|d| is_day_key(d)),
+        r["pages"].as_array(),
+    ) {
         (Some(day), Some(pages)) => {
             let mut ps: Vec<u16> = Vec::new();
             for p in pages {
-                if let Some(p) = as_int(p).filter(|p| (1..=i64::from(PAGES)).contains(p)) {
-                    if !ps.contains(&(p as u16)) && ps.len() < usize::from(PAGES) {
-                        ps.push(p as u16);
-                    }
+                if let Some(p) = as_int(p).filter(|p| (1..=i64::from(PAGES)).contains(p))
+                    && !ps.contains(&(p as u16))
+                    && ps.len() < usize::from(PAGES)
+                {
+                    ps.push(p as u16);
                 }
             }
-            out.reading = Reading { day: day.to_string(), pages: ps, last_page };
+            out.reading = Reading {
+                day: day.to_string(),
+                pages: ps,
+                last_page,
+            };
         }
         _ => {
             if r.is_object() {
@@ -698,7 +869,11 @@ pub fn adopt_state(s: &Value) -> State {
             let list: Vec<&str> = t.iter().map(|v| v.as_str().unwrap_or("")).collect();
             rm.times = normalize_times(&list);
         }
-        if let Some(d) = m.get("days").and_then(Value::as_array).filter(|d| d.len() == 7) {
+        if let Some(d) = m
+            .get("days")
+            .and_then(Value::as_array)
+            .filter(|d| d.len() == 7)
+        {
             for (i, v) in d.iter().enumerate() {
                 rm.days[i] = v.as_bool() == Some(true);
             }
